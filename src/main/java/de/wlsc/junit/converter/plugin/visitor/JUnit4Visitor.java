@@ -125,6 +125,7 @@ public class JUnit4Visitor extends VoidVisitorAdapter<Void> {
 
   @Override
   public void visit(final MethodDeclaration methodDeclaration, final Void arg) {
+    setMethodPackagePrivate(methodDeclaration);
     generateDisplayNameIfTestMethod(methodDeclaration);
     super.visit(methodDeclaration, arg);
   }
@@ -141,6 +142,26 @@ public class JUnit4Visitor extends VoidVisitorAdapter<Void> {
         .filter(modifier -> modifier.getKeyword() != PUBLIC)
         .collect(toCollection(NodeList::new));
     classOrInterfaceDeclaration.setModifiers(newModifiers);
+  }
+
+  private void setMethodPackagePrivate(final MethodDeclaration method) {
+    if (!method.isAnnotationPresent("Test") &&
+        !method.isAnnotationPresent("Before") &&
+        !method.isAnnotationPresent("BeforeEach") &&
+        !method.isAnnotationPresent("BeforeClass") &&
+        !method.isAnnotationPresent("BeforeAll") &&
+        !method.isAnnotationPresent("After") &&
+        !method.isAnnotationPresent("AfterEach") &&
+        !method.isAnnotationPresent("AfterClass") &&
+        !method.isAnnotationPresent("AfterAll")) {
+      return;
+    }
+
+    NodeList<Modifier> newModifiers = method.getModifiers()
+        .stream()
+        .filter(modifier -> modifier.getKeyword() != PUBLIC)
+        .collect(toCollection(NodeList::new));
+    method.setModifiers(newModifiers);
   }
 
   private void replaceTmpFolderFileCreationIfPresent(final VariableDeclarator variableDeclarator) {
