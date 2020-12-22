@@ -390,6 +390,9 @@ public class JUnit4Visitor extends VoidVisitorAdapter<Void> {
 
     oldBlockStmt.getParentNode()
         .map(MethodDeclaration.class::cast)
-        .ifPresent(methodDeclaration -> methodDeclaration.setBody(newBlockStmt));
+        .ifPresent(methodDeclaration -> {
+          methodDeclaration.setThrownExceptions(new NodeList<>());
+          methodDeclaration.setBody(newBlockStmt);
+        });
   }
 }
